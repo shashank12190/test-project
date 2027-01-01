@@ -3,7 +3,7 @@
     "name": "Horizonte API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "variable": [{ "key": "baseUrl", "value": "http://localhost:5000" }],
+  "variable": [{ "key": "baseUrl", "value": "http://200.141.11.29" }],
   "item": [
     {
       "name": "DB health",
@@ -25,6 +25,27 @@
         },
         "url": "{{baseUrl}}/api/auth/register"
       }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"demo@example.com\",\n  \"password\": \"password123\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Me",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" }
+    },
+    {
+      "name": "Logout",
+      "request": { "method": "POST", "url": "{{baseUrl}}/api/auth/logout" }
     }
   ]
 }

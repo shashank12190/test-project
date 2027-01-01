@@ -1,13 +1,21 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { useLoginMutation } from "../services/authApi.js";
 
 const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [login, { isLoading, error }] = useLoginMutation();
+  const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log({ email, password });
+    try {
+      await login({ email, password }).unwrap();
+      navigate("/dashboard");
+    } catch {
+      // message neeche error se dikhta hai
+    }
   };
 
   return (
@@ -54,8 +62,13 @@ const LoginPage = () => {
         </label>
         <a href="#">Forgot password?</a>
       </div>
-      <button type="submit" className="login-btn">
-        Login
+      {error && (
+        <p className="form-error" role="alert">
+          {error.data?.error || "Something went wrong"}
+        </p>
+      )}
+      <button type="submit" className="login-btn" disabled={isLoading}>
+        {isLoading ? "Logging in..." : "Login"}
       </button>
       <p className="signup">
         Don't have an account? <Link to="/signup">Sign up</Link>

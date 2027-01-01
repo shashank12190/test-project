@@ -1,20 +1,38 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { useRegisterMutation } from "../services/authApi.js";
 
 const SignupPage = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [contactNumber, setContactNumber] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [mismatch, setMismatch] = useState(false);
+  const [register, { isLoading, error }] = useRegisterMutation();
+  const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (password !== confirmPassword) {
-      console.log("Passwords do not match");
-      return;
+    setMismatch(password !== confirmPassword);
+    if (password !== confirmPassword) return;
+
+    try {
+      await register({
+        userName: name,
+        email,
+        password,
+        contactNumber,
+      }).unwrap();
+      navigate("/dashboard");
+    } catch {
+      // message neeche error se dikhta hai
     }
-    console.log({ name, email, password });
   };
+
+  const message = mismatch
+    ? "Passwords do not match"
+    : error && (error.data?.error || "Something went wrong");
 
   return (
     <form className="card login-card" onSubmit={handleSubmit}>
@@ -51,6 +69,21 @@ const SignupPage = () => {
       </div>
       <div className="field">
         <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="7" y="2" width="10" height="20" rx="2" />
+          <path d="M11 18h2" />
+        </svg>
+        <input
+          type="tel"
+          name="contactNumber"
+          placeholder="Phone number"
+          aria-label="Phone number"
+          autoComplete="tel"
+          value={contactNumber}
+          onChange={(e) => setContactNumber(e.target.value)}
+        />
+      </div>
+      <div className="field">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="5" y="11" width="14" height="10" rx="2" />
           <path d="M8 11V7a4 4 0 0 1 8 0v4" />
         </svg>
@@ -83,8 +116,13 @@ const SignupPage = () => {
           onChange={(e) => setConfirmPassword(e.target.value)}
         />
       </div>
-      <button type="submit" className="login-btn">
-        Sign up
+      {message && (
+        <p className="form-error" role="alert">
+          {message}
+        </p>
+      )}
+      <button type="submit" className="login-btn" disabled={isLoading}>
+        {isLoading ? "Signing up..." : "Sign up"}
       </button>
       <p className="signup">
         Already have an account? <Link to="/login">Log in</Link>
